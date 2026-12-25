@@ -9,3 +9,5 @@ pull_request_rules:
 conflict_resolvers: [{paths: [v.txt], strategy: union}]
 
 commands_restrictions: {refresh: {conditions: [sender = sloky-v1]}}
+
+queue_rules: [{name: default, merge_method: merge-batch}]
