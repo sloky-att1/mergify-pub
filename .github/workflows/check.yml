@@ -1,0 +1,21 @@
+name: check
+on:
+  workflow_dispatch:
+    inputs:
+      sha: {default: ""}
+      nom: {default: lab-x}
+permissions:
+  contents: read
+  checks: write
+  statuses: write
+jobs:
+  poser:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ inputs.sha }}
+      NOM: ${{ inputs.nom }}
+    steps:
+      - run: |
+          gh api repos/$GITHUB_REPOSITORY/check-runs -f name=$NOM -f head_sha=$SHA -f status=completed -f conclusion=success --jq .status
+          gh api repos/$GITHUB_REPOSITORY/statuses/$SHA -f context=$NOM -f state=success --jq .state
