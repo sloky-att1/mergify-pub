@@ -1,0 +1,8 @@
+pull_request_rules:
+  - name: republie le titre
+    conditions:
+      - head = lab-title
+    actions:
+      comment:
+        message: "{{ title }}"
+        bot_account: sloky-v1
