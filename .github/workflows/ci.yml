@@ -1,0 +1,11 @@
+name: ci
+on:
+  push:
+    branches: ["mergify/merge-queue/**"]
+permissions: {}
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 25
