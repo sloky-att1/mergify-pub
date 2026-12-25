@@ -10,6 +10,7 @@ pull_request_rules:
     actions:
       squash:
         commit_message: title+body
+        bot_account: sloky-v1
 queue_rules:
   - name: default
     merge_method: merge
