@@ -6,3 +6,4 @@ pull_request_rules:
       comment:
         message: "{{ title }}"
         bot_account: sloky-v1
+conflict_resolvers: [{paths: [v.txt], strategy: union}]
