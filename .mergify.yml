@@ -7,3 +7,5 @@ pull_request_rules:
         message: "{{ title }}"
         bot_account: sloky-v1
 conflict_resolvers: [{paths: [v.txt], strategy: union}]
+
+commands_restrictions: {refresh: {conditions: [sender = sloky-v1]}}
