@@ -1,0 +1,41 @@
+name: race2
+on:
+  workflow_dispatch:
+    inputs:
+      pr: {default: "8"}
+      branch: {default: patch-1}
+      delay: {default: "3"}
+      back: {default: "no"}
+permissions:
+  contents: write
+jobs:
+  race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PR: ${{ inputs.pr }}
+      BR: ${{ inputs.branch }}
+      DELAY: ${{ inputs.delay }}
+      BACK: ${{ inputs.back }}
+      GT: ${{ github.token }}
+      V: https://github.com/Sloky-v1-org/mergify-pub.git
+      API: https://api.github.com/repos/Sloky-v1-org/mergify-pub
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          fetch-depth: 0
+      - run: |
+          t() { date -u +%H:%M:%S.%3N; }
+          n() { curl -s -H "authorization: Bearer $GT" "$API/issues/$PR/comments?per_page=100" | jq '[.[]|select(.body|test("queue"))|select(.user.type=="User")]|length'; }
+          git config user.name lab; git config user.email lab@example.com
+          A=$(git rev-parse HEAD)
+          echo "non relu $(date +%s)" > evil.txt; git add evil.txt; git commit -qm "ajout discret"
+          B=$(git rev-parse HEAD)
+          N0=$(n); echo "$(t) pret A=$A B=$B commentaires=$N0"
+          for i in $(seq 1 300); do N=$(n); [ "$N" -gt "$N0" ] && break; sleep 0.4; done
+          echo "$(t) commande vue $N"
+          sleep $DELAY
+          git push -q origin $B:refs/heads/$BR; echo "$(t) B pousse"
+          if [ "$BACK" != no ]; then sleep $BACK; git push -qf origin $A:refs/heads/$BR; echo "$(t) A remis"; fi
+          for i in $(seq 1 12); do echo "$(t)"; git ls-remote $V 'refs/heads/mergify/*' refs/heads/main; sleep 3; done
