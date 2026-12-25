@@ -4,3 +4,4 @@ queue_rules:
     batch_size: 1
     merge_conditions:
       - check-success = ci
+pull_request_rules: [{name: lab, conditions: ["check-success = lab-x"], actions: {comment: {message: CHECK-VU}}}]
