@@ -1,0 +1,17 @@
+pull_request_rules:
+  - name: upd
+    conditions:
+      - head = sloky-v1-patch-2
+    actions:
+      update:
+  - name: sq
+    conditions:
+      - head = sloky-v1-patch-1
+    actions:
+      squash:
+        commit_message: title+body
+queue_rules:
+  - name: default
+    merge_method: merge
+conflict_resolvers:
+  - auto: true
