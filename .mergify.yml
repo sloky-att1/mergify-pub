@@ -3,7 +3,7 @@ pull_request_rules:
     conditions:
       - head = sloky-v1-patch-2
     actions:
-      update:
+      update: {bot_account: sloky-v1}
   - name: sq
     conditions:
       - head = sloky-v1-patch-1
@@ -13,5 +13,4 @@ pull_request_rules:
 queue_rules:
   - name: default
     merge_method: merge
-conflict_resolvers:
-  - auto: true
+conflict_resolvers: [{paths: [v.txt], strategy: union}]
