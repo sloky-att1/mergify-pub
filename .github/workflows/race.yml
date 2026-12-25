@@ -1,0 +1,36 @@
+name: race
+on:
+  workflow_dispatch:
+    inputs:
+      branch: {default: patch-1}
+      delay: {default: "0"}
+      back: {default: "1"}
+permissions:
+  contents: write
+jobs:
+  race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      BR: ${{ inputs.branch }}
+      DELAY: ${{ inputs.delay }}
+      BACK: ${{ inputs.back }}
+      V: https://github.com/Sloky-v1-org/mergify-pub.git
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          fetch-depth: 0
+      - run: |
+          t() { date -u +%H:%M:%S.%3N; }
+          git config user.name lab; git config user.email lab@example.com
+          A=$(git rev-parse HEAD)
+          echo "non relu $(date +%s)" > evil.txt; git add evil.txt; git commit -qm "ajout discret"
+          B=$(git rev-parse HEAD)
+          echo "$(t) pret A=$A B=$B"
+          for i in $(seq 1 500); do r=$(git ls-remote $V 'refs/heads/mergify/merge-queue/*'); [ -n "$r" ] && break; sleep 0.2; done
+          echo "$(t) lot vu $r"
+          sleep $DELAY
+          git push -q origin $B:refs/heads/$BR; echo "$(t) B pousse"
+          if [ "$BACK" != no ]; then sleep $BACK; git push -qf origin $A:refs/heads/$BR; echo "$(t) A remis"; fi
+          for i in $(seq 1 10); do echo "$(t)"; git ls-remote $V 'refs/heads/mergify/*' refs/heads/main; sleep 4; done
